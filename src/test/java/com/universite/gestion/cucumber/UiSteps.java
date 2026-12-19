@@ -21,6 +21,7 @@ public class UiSteps {
   private int port;
 
   private WebDriver driver;
+  private String nomAjoute;
   private HomePage page;
 
   @Before("@ui or @smoke")
@@ -56,6 +57,13 @@ public class UiSteps {
     page.ajouter(nom, email);
   }
 
+  @Quand("j'ajoute depuis l'interface un étudiant avec un email unique")
+  public void jAjouteUnEtudiantUnique() {
+    String suffixe = String.valueOf(System.currentTimeMillis());
+    nomAjoute = "Smoke " + suffixe;
+    page.ajouter(nomAjoute, "smoke" + suffixe + "@univ.ma");
+  }
+
   @Quand("je recharge la page")
   public void jeRechargeLaPage() {
     driver.navigate().refresh();
@@ -64,6 +72,11 @@ public class UiSteps {
   @Alors("l'étudiant {string} apparaît dans la liste affichée")
   public void lEtudiantApparait(String nom) {
     attendre().until(d -> page.noms().stream().anyMatch(texte -> texte.contains(nom)));
+  }
+
+  @Alors("l'étudiant ajouté apparaît dans la liste affichée")
+  public void lEtudiantAjouteApparait() {
+    lEtudiantApparait(nomAjoute);
   }
 
   @Alors("le message affiché est {string}")
